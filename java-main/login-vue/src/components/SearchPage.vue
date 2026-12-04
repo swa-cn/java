@@ -183,7 +183,7 @@
             class="sp-user"
             @click="$emit('open-user', { key: u.key, name: u.name })"
           >
-            <span class="sp-user-avatar">{{ (u.name || u.key || '萌').charAt(0).toUpperCase() }}</span>
+            <UserAvatar class="sp-user-avatar" :username="u.key" :name="u.name" />
             <span class="sp-user-body">
               <strong>{{ u.name || u.key }}</strong>
               <em>@{{ u.username || u.key }}</em>
@@ -210,6 +210,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import PetMascot from './PetMascot.vue'
+import UserAvatar from './UserAvatar.vue'
 import { searchAll } from '../api/home'
 import { formatTime } from '../composables/postStore'
 import { useTodayPet } from '../composables/dailyPet'

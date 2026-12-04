@@ -106,10 +106,12 @@
           <button
             type="button"
             class="nav-avatar"
-            title="回到首页"
-            aria-label="回到首页"
-            @click="goNav('home')"
-          >{{ avatarLetter }}</button>
+            title="点击更换头像"
+            aria-label="更换头像"
+            @click="showAvatarDialog = true"
+          >
+            <UserAvatar :user="user" :name="displayName" fill />
+          </button>
           <button type="button" class="nav-admin" v-if="user?.isAdmin" title="仅管理员可见" @click="$emit('go-admin')">后台管理</button>
         </div>
       </div>
@@ -388,6 +390,13 @@
 
     <!-- 设置面板：Home 统一持有开关；面板内的「退出登录」事件向上转发给 App -->
     <SettingsPanel v-if="showSettings" @close="showSettings = false" @logout="$emit('logout')" />
+
+    <!-- 点击右上角头像即可换头像（回首页仍可用导航栏「首页」） -->
+    <AvatarPickerDialog
+      :visible="showAvatarDialog"
+      :name="displayName"
+      @close="showAvatarDialog = false"
+    />
   </div>
 </template>
 
@@ -405,6 +414,8 @@ import SearchPage from './SearchPage.vue'
 import UserProfile from './UserProfile.vue'
 import LatestPosts from './LatestPosts.vue'
 import SettingsPanel from './SettingsPanel.vue'
+import UserAvatar from './UserAvatar.vue'
+import AvatarPickerDialog from './AvatarPickerDialog.vue'
 import PetAdoption from './PetAdoption.vue'
 import { petCategories, loadCategories } from '../composables/petData'
 import { petOfTheDay, bubbleOfPet } from '../composables/dailyPet'
@@ -428,9 +439,7 @@ defineEmits(['logout', 'go-admin'])
 const displayName = computed(
   () => props.user?.nickname || props.user?.username || '朋友'
 )
-const avatarLetter = computed(
-  () => (displayName.value.charAt(0) || '喵').toUpperCase()
-)
+const showAvatarDialog = ref(false)
 const ownerKey = computed(() => props.user?.username || 'guest')
 // 「我的」tab 复用 UserProfile，需要拼出本人视角的 person
 const selfPerson = computed(() => ({ key: ownerKey.value, name: displayName.value }))

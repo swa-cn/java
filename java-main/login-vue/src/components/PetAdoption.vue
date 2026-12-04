@@ -428,6 +428,38 @@
       </div>
     </transition>
 
+    <!-- ========== 给宠物改名弹窗 ========== -->
+    <transition name="modal">
+      <div v-if="showRenameModal" class="modal-mask" @click.self="closeRenameModal">
+        <div class="modal rename-modal">
+          <button class="modal-close" @click="closeRenameModal">×</button>
+          <div class="modal-emoji">{{ renameEmoji }}</div>
+          <h3 class="modal-title">给毛孩子起个名字</h3>
+          <p class="modal-sub">
+            一个专属的名字，叫起来才更亲～<br />
+            {{ renameTarget?.name ? '当前名字：' + renameTarget.name : '' }}
+          </p>
+          <div class="rename-field">
+            <input
+              ref="renameInputEl"
+              v-model="renameInput"
+              class="rename-input"
+              type="text"
+              maxlength="12"
+              placeholder="输入新名字（最多 12 字）"
+              @keyup.enter="submitRename"
+            />
+            <span class="rename-count">{{ renameInput.length }}/12</span>
+          </div>
+          <p v-if="renameError" class="rename-error">{{ renameError }}</p>
+          <div class="rename-actions">
+            <button class="rename-btn ghost" @click="closeRenameModal">取消</button>
+            <button class="rename-btn" @click="submitRename">确定 ✨</button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
     <!-- ========== 3D 互动弹窗 ========== -->
     <Pet3DPlayground
       v-if="pet3d"
@@ -675,11 +707,44 @@ async function onInteract(petId) {
   }
 }
 
-async function onRename(p) {
-  const name = window.prompt('给宠物起个名字：', p.name)
-  if (name !== null) {
-    await apiRename(props.user.username, p.id, name)
-    showToast('已改名')
+/* ---------- 改名弹窗（替代浏览器原生 prompt，保持全站粉色卡通风） ---------- */
+const showRenameModal = ref(false)
+const renameTarget = ref(null)
+const renameInput = ref('')
+const renameError = ref('')
+const renameInputEl = ref(null)
+const renameEmoji = computed(() => typeOf(renameTarget.value || {}).emoji || '🐾')
+
+function onRename(p) {
+  renameTarget.value = p
+  renameInput.value = p.name || ''
+  renameError.value = ''
+  showRenameModal.value = true
+  nextTick(() => {
+    renameInputEl.value?.focus()
+    renameInputEl.value?.select()
+  })
+}
+
+function closeRenameModal() {
+  showRenameModal.value = false
+  renameTarget.value = null
+  renameError.value = ''
+}
+
+async function submitRename() {
+  const name = renameInput.value.trim()
+  if (!name) {
+    renameError.value = '名字不能为空哦～'
+    return
+  }
+  if (!renameTarget.value) return
+  const r = await apiRename(props.user.username, renameTarget.value.id, name)
+  if (r.ok) {
+    showToast('已改名 ✨')
+    closeRenameModal()
+  } else {
+    renameError.value = '改名失败，请稍后再试'
   }
 }
 
@@ -2007,6 +2072,59 @@ async function onGift(giftId) {
   color: #999;
   cursor: not-allowed;
 }
+
+/* 改名弹窗 */
+.rename-modal { padding-top: 30px; }
+.rename-field { position: relative; margin: 4px 0 8px; }
+.rename-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 2px solid #ffd0e2;
+  border-radius: 14px;
+  padding: 12px 54px 12px 14px;
+  font-size: 15px;
+  color: #445;
+  outline: none;
+  background: #fff8fb;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.rename-input:focus {
+  border-color: #ff6fa8;
+  box-shadow: 0 0 0 4px rgba(255, 111, 168, 0.14);
+}
+.rename-input::placeholder { color: #c9a8bb; }
+.rename-count {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: #b99;
+  pointer-events: none;
+}
+.rename-tip { font-size: 12px; color: #b99; margin: 0; }
+.rename-error { font-size: 12px; color: #e85d75; margin: 4px 0 0; }
+.rename-actions { display: flex; gap: 10px; margin-top: 18px; }
+.rename-btn {
+  flex: 1;
+  border: none;
+  border-radius: 12px;
+  padding: 11px 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(135deg, #ff6fa8, #b98bff);
+  box-shadow: 0 6px 16px rgba(255, 111, 168, 0.28);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.rename-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(255, 111, 168, 0.35); }
+.rename-btn.ghost {
+  background: #f6eef8;
+  color: #8a7d99;
+  box-shadow: none;
+}
+.rename-btn.ghost:hover { background: #efe4f5; }
 
 /* 签到 */
 .sign-card {

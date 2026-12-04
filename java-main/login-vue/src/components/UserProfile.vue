@@ -50,7 +50,17 @@
 
     <!-- ================= 个人名片 ================= -->
     <section class="up-card">
-      <span class="up-avatar" :style="{ background: tintFor(person.key) }">{{ letter }}</span>
+      <button
+        v-if="self"
+        type="button"
+        class="up-avatar up-avatar-clickable"
+        title="点击更换头像"
+        aria-label="更换头像"
+        @click="showAvatarDialog = true"
+      >
+        <UserAvatar :user="user" :name="person.name" fill />
+      </button>
+      <UserAvatar v-else class="up-avatar" :username="person.key" :name="person.name" />
 
       <div class="up-main">
         <h2 class="up-name">{{ person.name }}</h2>
@@ -203,12 +213,20 @@
       </div>
     </section>
   </div>
+
+  <AvatarPickerDialog
+    :visible="showAvatarDialog"
+    :name="person.name"
+    @close="showAvatarDialog = false"
+  />
 </template>
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import PetMascot from './PetMascot.vue'
 import PostMedia from './PostMedia.vue'
+import UserAvatar from './UserAvatar.vue'
+import AvatarPickerDialog from './AvatarPickerDialog.vue'
 import { fetchPosts } from '../api/post'
 import { addFriend, fetchRelation, acceptFriend } from '../api/friend'
 import { excerpt, formatTime } from '../composables/postStore'
@@ -241,9 +259,7 @@ const profileEmail = computed(() => String(props.user?.email || '').trim() || '�
 const profileBirthday = computed(() => String(props.user?.birthday || '').trim() || '未填写')
 const profileTags = computed(() => parseUserTags(props.user?.tags))
 
-const letter = computed(() =>
-  String(props.person?.name || props.person?.key || '萌').charAt(0).toUpperCase()
-)
+const showAvatarDialog = ref(false)
 
 /* ---------------- 关系 ---------------- */
 const relation = ref('none') // none / pending_out / pending_in / friend
@@ -369,20 +385,6 @@ function iconOf(p) {
 function tintOf(p) {
   const c = categoryColor(p.category)
   return `linear-gradient(135deg, ${c}33 0%, #ffe9f3 100%)`
-}
-
-const TINTS = [
-  'linear-gradient(135deg, #ff9ec4 0%, #ffd6e8 100%)',
-  'linear-gradient(135deg, #ffc38a 0%, #ffe3c2 100%)',
-  'linear-gradient(135deg, #a5d8ff 0%, #d6ecff 100%)',
-  'linear-gradient(135deg, #b8e8c8 0%, #dcf7e5 100%)',
-  'linear-gradient(135deg, #c9b6f5 0%, #e5dcfc 100%)'
-]
-function tintFor(key) {
-  const s = String(key || '')
-  let h = 0
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997
-  return TINTS[h % TINTS.length]
 }
 
 defineExpose({ reload: loadAll })
@@ -530,6 +532,15 @@ defineExpose({ reload: loadAll })
   font-weight: 800;
   box-shadow: 0 10px 22px -12px rgba(124, 78, 140, 0.7);
 }
+.up-avatar-clickable {
+  font-family: inherit;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+}
+.up-avatar-clickable:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 14px 26px -10px rgba(124, 78, 140, 0.75); }
+.up-avatar-clickable:active { transform: scale(0.97); }
+.up-avatar :deep(.ua) { font-size: 28px; font-weight: 800; color: var(--on-accent); }
 .up-main { flex: 1; min-width: 0; }
 .up-name { margin: 0; font-size: 22px; font-weight: 800; }
 .up-id { margin: 3px 0 8px; font-size: 12.5px; color: var(--ink-dim); font-weight: 700; }

@@ -509,6 +509,26 @@
       </div>
     </transition>
 
+    <!-- ============ 通用确认弹窗（替代浏览器原生 confirm） ============ -->
+    <transition name="fade">
+      <div v-if="confirmState" class="modal-mask" @click.self="resolveConfirm(false)">
+        <div class="modal confirm-modal">
+          <div class="confirm-emoji">{{ confirmState.danger ? '⚠️' : '❓' }}</div>
+          <h2 class="modal-title">{{ confirmState.title }}</h2>
+          <p class="confirm-message">{{ confirmState.message }}</p>
+          <div class="modal-ops">
+            <button type="button" class="op-btn ghost" @click="resolveConfirm(false)">取消</button>
+            <button
+              type="button"
+              class="op-btn"
+              :class="{ danger: confirmState.danger }"
+              @click="resolveConfirm(true)"
+            >{{ confirmState.okText || '确定' }}</button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
     <!-- 可选图片路径提示（datalist） -->
     <datalist id="pet-images">
       <option v-for="p in petImagePresets" :key="p" :value="p" />
@@ -617,6 +637,22 @@ const modal = ref(null)
 const modalError = ref('')
 const saving = ref(false)
 
+/* 通用确认弹窗：返回 Promise<boolean>，用法与原生 confirm 一致 */
+const confirmState = ref(null)
+let confirmResolve = null
+function askConfirm({ title = '确认操作', message = '', danger = false, okText = '确定' } = {}) {
+  return new Promise((resolve) => {
+    confirmResolve = resolve
+    confirmState.value = { title, message, danger, okText }
+  })
+}
+function resolveConfirm(result) {
+  confirmState.value = null
+  const resolve = confirmResolve
+  confirmResolve = null
+  if (resolve) resolve(result)
+}
+
 const EMPTY_CAT = { id: '', name: '', icon: '萌', color: '#ff6fa8', image: '', sortNo: 99 }
 const catForm = ref({ ...EMPTY_CAT })
 
@@ -657,7 +693,12 @@ async function saveCategory() {
 }
 
 async function removeCategory(c) {
-  if (!window.confirm(`确定删除分类「${c.name}」吗？\n其下 ${c.breedCount} 个品种会一并删除，且不可恢复！`)) return
+  if (!(await askConfirm({
+    title: '删除分类',
+    message: `确定删除分类「${c.name}」吗？\n其下 ${c.breedCount} 个品种会一并删除，且不可恢复！`,
+    danger: true,
+    okText: '确认删除'
+  }))) return
   try {
     await adminDeleteCategory(c.id)
     showToast('分类已删除')
@@ -722,7 +763,12 @@ async function saveBreed() {
 }
 
 async function removeBreed(b) {
-  if (!window.confirm(`确定删除品种「${b.name}」吗？`)) return
+  if (!(await askConfirm({
+    title: '删除品种',
+    message: `确定删除品种「${b.name}」吗？此操作不可恢复！`,
+    danger: true,
+    okText: '确认删除'
+  }))) return
   try {
     await adminDeleteBreed(b.id)
     showToast('品种已删除')
@@ -802,7 +848,12 @@ async function saveUser() {
 
 async function removeUser(u) {
   const roleName = u.admin ? '管理员' : '用户'
-  if (!window.confirm(`确定删除${roleName}「${u.username}」吗？该账号将无法登录，此操作不可恢复！`)) return
+  if (!(await askConfirm({
+    title: `删除${roleName}`,
+    message: `确定删除${roleName}「${u.username}」吗？该账号将无法登录，此操作不可恢复！`,
+    danger: true,
+    okText: '确认删除'
+  }))) return
   try {
     await adminDeleteUser(u.id)
     showToast('用户已删除')
@@ -864,7 +915,11 @@ function reportStatusText(s) {
 
 async function handleReport(r, action) {
   const label = action === 'delete' ? '删除该帖子' : '驳回该举报'
-  if (!confirm(`确定要${label}吗？`)) return
+  if (!(await askConfirm({
+    title: '处理举报',
+    message: `确定要${label}吗？`,
+    okText: '确定'
+  }))) return
   try {
     await adminHandleReport(r.id, action)
     await loadReports()
@@ -941,7 +996,12 @@ async function saveKnowledge() {
 }
 
 async function removeKnowledge(k) {
-  if (!window.confirm(`确定删除文章「${k.title}」吗？此操作不可恢复！`)) return
+  if (!(await askConfirm({
+    title: '删除文章',
+    message: `确定删除文章「${k.title}」吗？此操作不可恢复！`,
+    danger: true,
+    okText: '确认删除'
+  }))) return
   try {
     await adminDeleteKnowledge(k.id)
     showToast('文章已删除')
@@ -1347,6 +1407,22 @@ onMounted(() => {
   box-shadow: none;
 }
 .op-btn.ghost:hover { background: var(--soft); }
+.op-btn.danger {
+  background: linear-gradient(135deg, #ff7a9c, #e8506f);
+  box-shadow: 0 8px 16px -8px rgba(232, 80, 111, 0.6);
+}
+
+/* 通用确认弹窗 */
+.confirm-modal { max-width: 400px; text-align: center; }
+.confirm-emoji { font-size: 42px; line-height: 1; margin-bottom: 8px; }
+.confirm-message {
+  margin: 0 0 20px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.confirm-modal .modal-ops { justify-content: center; }
 
 /* ---------- toast ---------- */
 .toast {

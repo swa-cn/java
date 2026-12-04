@@ -31,6 +31,14 @@ public class AppUser {
     /** 个性标签（选填）：JSON 数组字符串，如 ["猫奴","吃货"]，最多 6 个 × 8 字 */
     private String tags;
 
+    /**
+     * 头像（选填）：两种取值，由前端 UserAvatar 统一解析
+     *  - "preset:cat"            内置预设头像（emoji + 渐变底色，见前端 AVATAR_PRESETS）
+     *  - "/uploads/avatars/x.png" 用户自行上传的图片（静态资源映射见 WebResourceConfig）
+     * 留空表示未设置，前端回退为昵称首字母头像。
+     */
+    private String avatar;
+
     /** BCrypt 哈希后的密码（60 字符，预留 100） */
     private String password;
 
@@ -57,6 +65,9 @@ public class AppUser {
 
     public String getTags() { return tags; }
     public void setTags(String tags) { this.tags = tags; }
+
+    public String getAvatar() { return avatar; }
+    public void setAvatar(String avatar) { this.avatar = avatar; }
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }

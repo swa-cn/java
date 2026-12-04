@@ -13,6 +13,12 @@
 
           <p v-if="state.profileError" class="sp-err">{{ state.profileError }}</p>
 
+          <!-- 头像：与「点击头像」弹窗共用同一个选择器，改动即时落库 -->
+          <div class="sp-field">
+            <span class="sp-label">我的头像</span>
+            <AvatarPicker :name="form.nickname || me.username" />
+          </div>
+
           <label class="sp-field">
             <span class="sp-label">昵称</span>
             <input
@@ -131,6 +137,7 @@ import { reactive, ref, computed, watch } from 'vue'
 import { prefs, FONT_OPTIONS, setFont } from '../composables/usePersonalization'
 import { useAuth, parseUserTags } from '../composables/useAuth'
 import { changePassword, validatePassword } from '../api/auth'
+import AvatarPicker from './AvatarPicker.vue'
 
 defineEmits(['close', 'logout'])
 

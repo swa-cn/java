@@ -13,6 +13,8 @@ public class ProfileUpdateRequest {
     private String email;
     private String birthday;
     private List<String> tags;
+    /** 头像：preset:xxx 或 /uploads/avatars/xxx.png；空串表示恢复默认；null 表示不修改 */
+    private String avatar;
 
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
@@ -28,4 +30,7 @@ public class ProfileUpdateRequest {
 
     public List<String> getTags() { return tags; }
     public void setTags(List<String> tags) { this.tags = tags; }
+
+    public String getAvatar() { return avatar; }
+    public void setAvatar(String avatar) { this.avatar = avatar; }
 }

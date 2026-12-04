@@ -47,12 +47,14 @@
 
       <div class="pd-body">
         <div class="pd-head">
-          <span
+          <UserAvatar
             class="pd-avatar"
             :class="{ clickable: canAddFriend }"
+            :username="post.author"
+            :name="post.authorName"
             :title="canAddFriend ? '查看 TA 的主页' : post.authorName"
             @click="onAvatarClick"
-          >{{ authorLetter }}</span>
+          />
           <div class="pd-author">
             <div class="pd-author-name">{{ post.authorName }}</div>
             <div class="pd-author-time">
@@ -174,12 +176,14 @@
 
           <ul v-if="topComments.length" class="pd-comment-list">
             <li v-for="c in topComments" :key="c.id" class="pd-comment">
-              <span
+              <UserAvatar
                 class="pd-c-avatar"
                 :class="{ clickable: canFriendOf(c) }"
+                :username="c.author"
+                :name="c.authorName"
                 :title="canFriendOf(c) ? '查看 TA 的主页' : (c.authorName || '')"
                 @click="onCommentAvatar(c)"
-              >{{ (c.authorName || '萌').charAt(0) }}</span>
+              />
               <div class="pd-c-main">
                 <div class="pd-c-head">
                   <span class="pd-c-name">{{ c.authorName }}</span>
@@ -201,7 +205,7 @@
                 <!-- 楼中楼：这条评论的回复（平铺缩进展示） -->
                 <ul v-if="repliesOf(c.id).length" class="pd-reply-list">
                   <li v-for="r in repliesOf(c.id)" :key="r.id" class="pd-reply">
-                    <span class="pd-r-avatar">{{ (r.authorName || '萌').charAt(0) }}</span>
+                    <UserAvatar class="pd-r-avatar" :username="r.author" :name="r.authorName" />
                     <div class="pd-r-main">
                       <div class="pd-c-head">
                         <span class="pd-c-name">{{ r.authorName }}</span>
@@ -256,6 +260,7 @@
 <script setup>
 import { ref, computed, watch, reactive } from 'vue'
 import PostMedia from './PostMedia.vue'
+import UserAvatar from './UserAvatar.vue'
 import { categoryName, categoryColor, categoryIcon } from '../composables/petData'
 import { formatTime, getPost, isLiked } from '../composables/postStore'
 import { resolveMediaUrl } from '../composables/mediaStore'
@@ -339,7 +344,6 @@ async function onReport() {
 
 
 const mediaList = computed(() => props.post.media || [])
-const authorLetter = computed(() => (props.post.authorName || '萌').charAt(0).toUpperCase())
 const liked = computed(() => isLiked(props.post, props.userKey))
 
 // 多图时的网格样式（2 张并排 / 3 张以上九宫格）

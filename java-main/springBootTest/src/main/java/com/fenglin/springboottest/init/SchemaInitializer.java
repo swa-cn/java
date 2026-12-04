@@ -57,6 +57,7 @@ public class SchemaInitializer implements CommandLineRunner {
               nickname VARCHAR(24),
               birthday DATE NULL,
               tags VARCHAR(200) NULL,
+              avatar VARCHAR(300) NULL,
               password VARCHAR(100) NOT NULL,
               role TINYINT NOT NULL DEFAULT 1,
               created_at DATETIME,
@@ -80,6 +81,10 @@ public class SchemaInitializer implements CommandLineRunner {
             "ALTER TABLE aurora.app_user ADD COLUMN birthday DATE NULL";
     private static final String ALTER_APP_USER_TAGS =
             "ALTER TABLE aurora.app_user ADD COLUMN tags VARCHAR(200) NULL";
+
+    /** 兼容旧库：补头像列（preset:xxx 或 /uploads/avatars/xxx.png）；列已存在时忽略 1060 */
+    private static final String ALTER_APP_USER_AVATAR =
+            "ALTER TABLE aurora.app_user ADD COLUMN avatar VARCHAR(300) NULL";
 
     /* ---------------- 「发现」帖子模块（pet_post 系列） ---------------- */
 
@@ -382,7 +387,8 @@ public class SchemaInitializer implements CommandLineRunner {
             execLenient(st, ALTER_APP_USER_ROLE);
             execLenient(st, ALTER_APP_USER_BIRTHDAY);
             execLenient(st, ALTER_APP_USER_TAGS);
-            log.info("数据表 aurora.app_user 已就绪（含权限列 role: 0=管理员, 1=默认；资料列 birthday/tags）");
+            execLenient(st, ALTER_APP_USER_AVATAR);
+            log.info("数据表 aurora.app_user 已就绪（含权限列 role: 0=管理员, 1=默认；资料列 birthday/tags/avatar）");
             seedAdminIfAbsent(st);
             upgradePlaintextPasswords(st);
             st.execute(CREATE_PET_POST);

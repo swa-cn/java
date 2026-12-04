@@ -56,6 +56,7 @@ function persistSession(user, remember) {
       // 个性化资料字段：昵称/生日/标签（缺省时 undefined 无害）
       birthday: user.birthday || null,
       tags: Array.isArray(user.tags) ? user.tags : null,
+      avatar: user.avatar || null,
       createdAt: user.createdAt || null,
       // 管理员标记：仅控制「后台管理」入口显隐（后端接口另有会话级校验）
       isAdmin: !!user.isAdmin
@@ -85,7 +86,8 @@ function syncProfileToServer(username) {
         nickname: u.nickname || '',
         email: u.email || '',
         birthday: u.birthday || '',
-        tags: Array.isArray(u.tags) ? u.tags : []
+        tags: Array.isArray(u.tags) ? u.tags : [],
+        avatar: u.avatar || ''
       })
       // 以后端落库结果为准（邮箱等字段可能被规范化）
       if (res && res.user && state.currentUser === u) {
@@ -93,7 +95,9 @@ function syncProfileToServer(username) {
           nickname: res.user.nickname ?? u.nickname,
           email: res.user.email ?? u.email,
           birthday: res.user.birthday ?? u.birthday,
-          tags: Array.isArray(res.user.tags) ? res.user.tags : u.tags
+          tags: Array.isArray(res.user.tags) ? res.user.tags : u.tags,
+          // 后端返回 avatar 字段时以其为准（含 null = 已恢复默认）
+          avatar: 'avatar' in res.user ? (res.user.avatar || '') : u.avatar
         })
       }
     } catch (e) {
@@ -125,6 +129,7 @@ function updateProfile(patch) {
       nickname: u.nickname || '',
       birthday: u.birthday || null,
       tags: Array.isArray(u.tags) ? [...u.tags] : [],
+      avatar: u.avatar || null,
       createdAt: u.createdAt || null
     })
   }
@@ -165,6 +170,8 @@ function mergeLocalProfile(user) {
   if (local.nickname != null && local.nickname !== '') user.nickname = local.nickname
   if (local.birthday != null && local.birthday !== '') user.birthday = local.birthday
   if (Array.isArray(local.tags) && local.tags.length) user.tags = local.tags
+  // 后端登录返回值优先；本地资料只作为「后端尚未带 avatar」时的兜底
+  if (!user.avatar && local.avatar) user.avatar = local.avatar
   return user
 }
 

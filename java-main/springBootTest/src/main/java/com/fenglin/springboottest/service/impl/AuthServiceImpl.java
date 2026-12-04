@@ -203,6 +203,27 @@ public class AuthServiceImpl implements AuthService {
             }
         }
 
+        // 头像：只接受内置预设 ID 或本站上传路径，避免外链 / 任意脚本注入
+        String avatar = req.getAvatar();
+        if (avatar != null) {
+            String a = avatar.trim();
+            if (a.isEmpty()) {
+                user.setAvatar(null); // 空串 = 恢复默认首字母头像
+            } else {
+                if (a.length() > 300) {
+                    throw new AuthException("avatar", "头像地址过长", 400);
+                }
+                boolean preset = a.startsWith("preset:")
+                        && a.substring(7).matches("[A-Za-z0-9_-]{1,32}");
+                boolean uploaded = a.startsWith("/uploads/avatars/")
+                        && !a.contains("..") && a.matches("/uploads/avatars/[A-Za-z0-9._-]{1,120}");
+                if (!preset && !uploaded) {
+                    throw new AuthException("avatar", "头像格式不正确", 400);
+                }
+                user.setAvatar(a);
+            }
+        }
+
         user.setUpdatedAt(LocalDateTime.now());
         userMapper.updateById(user);
         return user;

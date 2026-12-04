@@ -2,7 +2,15 @@
   <div class="dashboard" id="dashboard">
     <!-- ============ 账号信息卡 ============ -->
     <section class="auth-card profile">
-      <div class="avatar" aria-hidden="true">{{ avatarLetter }}</div>
+      <button
+        type="button"
+        class="avatar avatar-clickable"
+        title="点击更换头像"
+        aria-label="更换头像"
+        @click="showAvatarDialog = true"
+      >
+        <UserAvatar :user="user" :name="displayName" fill />
+      </button>
       <h2 class="dash-title">欢迎回家~</h2>
       <p class="dash-sub">好久不见，<span>{{ displayName }}</span>！今天也超努力哦</p>
 
@@ -138,12 +146,21 @@
       </div>
     </section>
   </div>
+
+  <!-- 点击头像即可更换，与「设置 → 我的头像」共用同一套选择器 -->
+  <AvatarPickerDialog
+    :visible="showAvatarDialog"
+    :name="displayName"
+    @close="showAvatarDialog = false"
+  />
 </template>
 
 <script setup>
 import { computed, ref, watch, onMounted } from 'vue'
 import PetMascot from './PetMascot.vue'
 import PostMedia from './PostMedia.vue'
+import UserAvatar from './UserAvatar.vue'
+import AvatarPickerDialog from './AvatarPickerDialog.vue'
 import { fetchPosts, fetchFavorites } from '../api/post'
 import { parseUserTags } from '../composables/useAuth'
 import { excerpt, formatTime, isLiked } from '../composables/postStore'
@@ -159,9 +176,7 @@ const emit = defineEmits(['logout', 'open-post', 'go-discover', 'open-settings']
 const displayName = computed(
   () => props.user?.nickname || props.user?.username || '朋友'
 )
-const avatarLetter = computed(
-  () => (displayName.value.charAt(0) || '喵').toUpperCase()
-)
+const showAvatarDialog = ref(false)
 // 个性标签可能是数组，也可能是旧会话里的 JSON / 分隔字符串，统一解析后再渲染 chips
 const userTags = computed(() => parseUserTags(props.user?.tags))
 // 「我的」页空状态的吉祥物 = 首页同一只今日宠物（一天一换，点击可换表情）
@@ -259,6 +274,17 @@ defineExpose({ load })
 
 <style scoped>
 .dashboard { display: flex; flex-direction: column; gap: 18px; }
+
+/* 点击头像换头像：保留全局 .avatar 的圆形外观，只补按钮重置与悬停反馈 */
+.avatar-clickable {
+  font-family: inherit;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+}
+.avatar-clickable:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 14px 28px -8px rgba(124, 108, 255, 0.7); }
+.avatar-clickable:active { transform: scale(0.97); }
+.avatar-clickable :deep(.ua) { font-size: 26px; font-weight: 800; color: var(--on-accent); }
 
 /* ---------- 账号信息卡（沿用原有 auth-card 视觉） ---------- */
 .auth-card { max-width: 460px; margin: 0 auto; }

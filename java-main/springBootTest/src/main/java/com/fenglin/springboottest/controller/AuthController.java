@@ -83,6 +83,7 @@ public class AuthController {
         u.put("nickname", user.getNickname());
         u.put("birthday", user.getBirthday() != null ? user.getBirthday().toString() : null);
         u.put("tags", parseTags(user.getTags()));
+        u.put("avatar", user.getAvatar());
         u.put("role", role);
         u.put("createdAt", user.getCreatedAt() != null ? user.getCreatedAt().toString() : null);
         // 是否管理员：前端据此显隐「后台管理」入口；真正的后台接口仍有会话 + 权限双重校验
@@ -108,6 +109,7 @@ public class AuthController {
         u.put("email", user.getEmail());
         u.put("birthday", user.getBirthday() != null ? user.getBirthday().toString() : null);
         u.put("tags", parseTags(user.getTags()));
+        u.put("avatar", user.getAvatar());
         m.put("user", u);
         return m;
     }

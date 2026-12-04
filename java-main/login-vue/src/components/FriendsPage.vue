@@ -10,14 +10,13 @@
             </svg>
             返回
           </button>
-          <span
+          <UserAvatar
             class="chat-avatar clickable"
-            :style="{ background: tintFor(chatting.peerKey) }"
+            :username="chatting.peerKey"
+            :name="chatting.peerName"
             title="查看 TA 的主页"
             @click="openProfile(chatting)"
-          >
-            {{ letterOf({ name: chatting.peerName }) }}
-          </span>
+          />
           <div class="chat-who">
             <div class="chat-name clickable" @click="openProfile(chatting)">
               {{ chatting.peerName }}
@@ -39,9 +38,7 @@
               class="bubble-row"
               :class="{ mine: m.from === ownerKey }"
             >
-              <span class="bubble-avatar" :style="{ background: tintFor(m.from) }">
-                {{ String(m.fromName || m.from || '萌').charAt(0).toUpperCase() }}
-              </span>
+              <UserAvatar class="bubble-avatar" :username="m.from" :name="m.fromName || m.from" />
               <div class="bubble-wrap">
                 <div class="bubble">{{ m.text }}</div>
                 <div class="bubble-time">{{ formatChatTime(m.createdAt) }}</div>
@@ -106,7 +103,7 @@
         <!-- 搜索结果 -->
         <ul v-if="searchResults.length" class="fr-list search">
           <li v-for="u in searchResults" :key="'s-' + u.key" class="fr-item">
-            <span class="fr-avatar" :style="{ background: tintFor(u.key) }">{{ letterOf(u) }}</span>
+            <UserAvatar class="fr-avatar" :username="u.key" :name="u.name" />
             <div class="fr-main">
               <div class="fr-name">{{ u.name }}</div>
               <div class="fr-meta">@{{ u.key }}</div>
@@ -191,9 +188,7 @@
             class="fr-item clickable"
             @click="openChat(c)"
           >
-            <span class="fr-avatar" :style="{ background: tintFor(c.peerKey) }">
-              {{ letterOf({ name: c.peerName }) }}
-            </span>
+            <UserAvatar class="fr-avatar" :username="c.peerKey" :name="c.peerName" />
             <div class="fr-main">
               <div class="fr-name">{{ c.peerName }}</div>
               <div class="fr-meta fr-last">{{ lastText(c) }}</div>
@@ -218,12 +213,13 @@
 
         <ul v-else-if="friends.length" class="fr-list">
           <li v-for="r in friends" :key="r.key" class="fr-item">
-            <span
+            <UserAvatar
               class="fr-avatar clickable"
-              :style="{ background: tintFor(r.key) }"
+              :username="r.key"
+              :name="r.name"
               title="查看 TA 的主页"
               @click="openProfile(r)"
-            >{{ letterOf(r) }}</span>
+            />
             <div class="fr-main clickable" @click="openProfile(r)">
               <div class="fr-name">{{ r.name }}</div>
               <div class="fr-meta">
@@ -251,7 +247,7 @@
         </h3>
         <ul v-if="incoming.length" class="fr-list compact">
           <li v-for="r in incoming" :key="'in-' + r.key" class="fr-item">
-            <span class="fr-avatar" :style="{ background: tintFor(r.key) }">{{ letterOf(r) }}</span>
+            <UserAvatar class="fr-avatar" :username="r.key" :name="r.name" />
             <div class="fr-main">
               <div class="fr-name">{{ r.name }}</div>
               <div class="fr-meta">请求添加你为好友 · {{ formatDay(r.createdAt) }}</div>
@@ -269,7 +265,7 @@
         </h3>
         <ul v-if="pending.length" class="fr-list compact">
           <li v-for="r in pending" :key="'out-' + r.key" class="fr-item">
-            <span class="fr-avatar" :style="{ background: tintFor(r.key) }">{{ letterOf(r) }}</span>
+            <UserAvatar class="fr-avatar" :username="r.key" :name="r.name" />
             <div class="fr-main">
               <div class="fr-name">{{ r.name }}</div>
               <div class="fr-meta">已发送申请，等待对方通过 · {{ formatDay(r.createdAt) }}</div>
@@ -286,6 +282,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import PetMascot from './PetMascot.vue'
+import UserAvatar from './UserAvatar.vue'
 import { useTodayPet } from '../composables/dailyPet'
 import {
   fetchFriends,
@@ -532,9 +529,6 @@ function lastText(c) {
 }
 
 /* ---------------- 展示辅助 ---------------- */
-function letterOf(r) {
-  return String(r.name || r.key || '萌').charAt(0).toUpperCase()
-}
 function fromLabel(from) {
   if (from === 'post') return '帖子'
   if (from === 'comment') return '评论'
@@ -558,20 +552,6 @@ function formatChatTime(ts) {
     return d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
   }
   return d.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' })
-}
-
-const TINTS = [
-  'linear-gradient(135deg, #ff9ec4 0%, #ffd6e8 100%)',
-  'linear-gradient(135deg, #ffc38a 0%, #ffe3c2 100%)',
-  'linear-gradient(135deg, #a5d8ff 0%, #d6ecff 100%)',
-  'linear-gradient(135deg, #b8e8c8 0%, #dcf7e5 100%)',
-  'linear-gradient(135deg, #c9b6f5 0%, #e5dcfc 100%)'
-]
-function tintFor(key) {
-  const s = String(key || '')
-  let h = 0
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997
-  return TINTS[h % TINTS.length]
 }
 
 defineExpose({ load, openChatWith })

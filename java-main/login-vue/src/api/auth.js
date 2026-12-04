@@ -278,4 +278,40 @@ export async function changePassword(oldPassword, newPassword) {
   return httpPost('/auth/password', { oldPassword, newPassword })
 }
 
+/* =====================================================================
+ * 头像：上传自定义图片 + 批量查询他人头像
+ * ===================================================================== */
+
+/**
+ * 上传自定义头像：POST /auth/avatar（multipart）
+ * 真实后端返回 { ok, url: '/uploads/avatars/xxx.png' }；
+ * mock 模式不落后端，转成 data URL 存在本地用户表里。
+ */
+export async function uploadAvatar(file) {
+  if (USE_MOCK) {
+    const url = await new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result || ''))
+      reader.onerror = () => reject(new Error('图片读取失败'))
+      reader.readAsDataURL(file)
+    })
+    return { ok: true, url }
+  }
+  const fd = new FormData()
+  fd.append('file', file)
+  const res = await fetch(API_BASE + '/auth/avatar', {
+    method: 'POST',
+    credentials: 'include',
+    body: fd
+  })
+  return parseBody(res)
+}
+
+/** 批量查询他人头像：GET /auth/avatars?users=a,b -> { ok, avatars: { a: value } } */
+export async function fetchAvatars(usernames) {
+  const names = (usernames || []).filter(Boolean)
+  if (!names.length) return { ok: true, avatars: {} }
+  return httpGet('/auth/avatars?users=' + encodeURIComponent(names.join(',')))
+}
+
 export const apiConfig = { API_BASE, USE_MOCK }
