@@ -103,15 +103,6 @@
           </div>
 
           <ThemeToggle variant="nav" />
-          <button
-            type="button"
-            class="nav-avatar"
-            title="点击更换头像"
-            aria-label="更换头像"
-            @click="showAvatarDialog = true"
-          >
-            <UserAvatar :user="user" :name="displayName" fill />
-          </button>
           <button type="button" class="nav-admin" v-if="user?.isAdmin" title="仅管理员可见" @click="$emit('go-admin')">后台管理</button>
         </div>
       </div>
@@ -391,12 +382,6 @@
     <!-- 设置面板：Home 统一持有开关；面板内的「退出登录」事件向上转发给 App -->
     <SettingsPanel v-if="showSettings" @close="showSettings = false" @logout="$emit('logout')" />
 
-    <!-- 点击右上角头像即可换头像（回首页仍可用导航栏「首页」） -->
-    <AvatarPickerDialog
-      :visible="showAvatarDialog"
-      :name="displayName"
-      @close="showAvatarDialog = false"
-    />
   </div>
 </template>
 
@@ -414,8 +399,6 @@ import SearchPage from './SearchPage.vue'
 import UserProfile from './UserProfile.vue'
 import LatestPosts from './LatestPosts.vue'
 import SettingsPanel from './SettingsPanel.vue'
-import UserAvatar from './UserAvatar.vue'
-import AvatarPickerDialog from './AvatarPickerDialog.vue'
 import PetAdoption from './PetAdoption.vue'
 import { petCategories, loadCategories } from '../composables/petData'
 import { petOfTheDay, bubbleOfPet } from '../composables/dailyPet'
@@ -439,7 +422,6 @@ defineEmits(['logout', 'go-admin'])
 const displayName = computed(
   () => props.user?.nickname || props.user?.username || '朋友'
 )
-const showAvatarDialog = ref(false)
 const ownerKey = computed(() => props.user?.username || 'guest')
 // 「我的」tab 复用 UserProfile，需要拼出本人视角的 person
 const selfPerson = computed(() => ({ key: ownerKey.value, name: displayName.value }))
@@ -1081,24 +1063,6 @@ async function openUserPost(postId) {
   .notif-panel { right: -46px; }
 }
 
-.nav-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: rgba(255, 255, 255, 0.25);
-  border: 2px solid var(--edge);
-  color: var(--on-accent);
-  font-family: inherit;
-  font-weight: 800;
-  font-size: 14px;
-  padding: 0;
-  cursor: pointer;
-  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease;
-}
-.nav-avatar:hover { background: rgba(255, 255, 255, 0.45); transform: translateY(-2px) scale(1.06); }
-.nav-avatar:active { transform: scale(0.96); }
 /* 后台管理入口：胶囊按钮（退出登录已移至「设置」面板内） */
 .nav-admin {
   display: inline-flex;
