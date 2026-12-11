@@ -56,6 +56,8 @@ watch(key, ensure)
   line-height: 1;
   user-select: none;
 }
-.ua-fill { width: 100%; height: 100%; }
+/* fill 模式要继承外层容器的圆角，否则方形背景会从圆形边框里溢出来，
+   在底部露出一道白色弧形边（个人名片 / 登录面板的头像都踩过这个坑） */
+.ua-fill { width: 100%; height: 100%; border-radius: inherit; }
 .ua-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 </style>
