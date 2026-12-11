@@ -11,7 +11,7 @@
  Target Server Version : 80039 (8.0.39)
  File Encoding         : 65001
 
- Date: 04/12/2026 16:49:31
+ Date: 11/12/2026 16:39:14
 */
 
 SET NAMES utf8mb4;
@@ -32,22 +32,23 @@ CREATE TABLE `app_user`  (
   `created_at` datetime NULL DEFAULT NULL,
   `updated_at` datetime NULL DEFAULT NULL,
   `role` tinyint NOT NULL DEFAULT 1,
+  `avatar` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_username`(`username` ASC) USING BTREE,
   UNIQUE INDEX `uk_email`(`email` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户账户' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 17 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户账户' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of app_user
 -- ----------------------------
-INSERT INTO `app_user` VALUES (3, 'eee', NULL, '33', NULL, NULL, '$2a$10$VQnTzzPSr.NrKRAZNxAEuOV44z.c51aYAfaV3zynMuWxSOVmIMAhm', '2026-10-23 16:47:50', '2026-11-16 11:14:54', 1);
-INSERT INTO `app_user` VALUES (4, 'rrr', NULL, '44', NULL, NULL, '$2a$10$h45hCRiZST2bSXHXi/r4VuCu3XbdVIrBuK3sSvVpzslicUrtV/z5O', '2026-10-23 16:48:40', '2026-10-23 16:48:40', 1);
-INSERT INTO `app_user` VALUES (5, 'admin', 'admin@aurora.pet', '管理员', '2026-01-01', '[\"猫奴\",\"吃货\"]', '$2a$10$U8MRD3K.TdOWSYHAWpCqEezfXpoSKbDJ5y9uM1hg5.l1QGkreQDB6', '2026-10-26 11:04:18', '2026-12-04 16:44:19', 0);
-INSERT INTO `app_user` VALUES (6, 'qqq', NULL, '11', NULL, NULL, '$2a$10$mhowlnAVZzB7maCQLPpNN.odqhLWW5XDyoCTNa5yFsJkNw20M7r/S', '2026-10-28 08:58:05', '2026-10-28 08:58:05', 0);
-INSERT INTO `app_user` VALUES (11, 'Jelee_178', NULL, '渔舟唱晚', '2007-02-07', NULL, '$2a$10$YRWIvNpFYIn3W0ra9Y6mmOcuTmf3/5n9f9ouGM7t98vrEndHu7cSu', '2026-11-25 08:46:26', '2026-11-25 08:50:23', 1);
-INSERT INTO `app_user` VALUES (12, 'wwwww', NULL, NULL, NULL, NULL, '$2a$10$d7CH9PYTHqFR64w.uoSPgeemBNCxmR3DMlHbQ/Gze0IIsjcOR.2iy', '2026-11-25 08:48:07', '2026-11-25 08:48:07', 0);
-INSERT INTO `app_user` VALUES (13, 'yyyy', NULL, 'yyy', NULL, NULL, '$2a$10$rj9Pmc0skVjCsObz7x/I1.Pc/dutERkm3O2mVY6Iq8clqX/0vyyDq', '2026-11-25 08:48:12', '2026-11-25 08:48:12', 1);
-INSERT INTO `app_user` VALUES (14, 'Abc', NULL, 'Abc', NULL, NULL, '$2a$10$PH3YR2ASHMm5Dft12OqFFuIOLBSGLm2jlxqo9zxnnd8QW6nCHc23a', '2026-11-25 08:49:44', '2026-11-25 08:49:44', 1);
+INSERT INTO `app_user` VALUES (3, 'eee', NULL, '33', NULL, NULL, '$2a$10$VQnTzzPSr.NrKRAZNxAEuOV44z.c51aYAfaV3zynMuWxSOVmIMAhm', '2026-10-23 16:47:50', '2026-11-16 11:14:54', 1, NULL);
+INSERT INTO `app_user` VALUES (4, 'rrr', NULL, '44', NULL, NULL, '$2a$10$h45hCRiZST2bSXHXi/r4VuCu3XbdVIrBuK3sSvVpzslicUrtV/z5O', '2026-10-23 16:48:40', '2026-10-23 16:48:40', 1, NULL);
+INSERT INTO `app_user` VALUES (5, 'admin', 'admin@aurora.pet', '管理员', '2026-01-01', '[\"猫奴\",\"吃货\"]', '$2a$10$U8MRD3K.TdOWSYHAWpCqEezfXpoSKbDJ5y9uM1hg5.l1QGkreQDB6', '2026-10-26 11:04:18', '2026-12-04 16:44:19', 0, NULL);
+INSERT INTO `app_user` VALUES (6, 'qqq', NULL, '11', NULL, NULL, '$2a$10$mhowlnAVZzB7maCQLPpNN.odqhLWW5XDyoCTNa5yFsJkNw20M7r/S', '2026-10-28 08:58:05', '2026-10-28 08:58:05', 0, NULL);
+INSERT INTO `app_user` VALUES (11, 'Jelee_178', NULL, '渔舟唱晚', '2007-02-07', NULL, '$2a$10$YRWIvNpFYIn3W0ra9Y6mmOcuTmf3/5n9f9ouGM7t98vrEndHu7cSu', '2026-11-25 08:46:26', '2026-11-25 08:50:23', 1, NULL);
+INSERT INTO `app_user` VALUES (12, 'wwwww', NULL, NULL, NULL, NULL, '$2a$10$d7CH9PYTHqFR64w.uoSPgeemBNCxmR3DMlHbQ/Gze0IIsjcOR.2iy', '2026-11-25 08:48:07', '2026-11-25 08:48:07', 0, NULL);
+INSERT INTO `app_user` VALUES (13, 'yyyy', NULL, 'yyy', NULL, NULL, '$2a$10$rj9Pmc0skVjCsObz7x/I1.Pc/dutERkm3O2mVY6Iq8clqX/0vyyDq', '2026-11-25 08:48:12', '2026-11-25 08:48:12', 1, NULL);
+INSERT INTO `app_user` VALUES (14, 'Abc', NULL, 'Abc', NULL, NULL, '$2a$10$PH3YR2ASHMm5Dft12OqFFuIOLBSGLm2jlxqo9zxnnd8QW6nCHc23a', '2026-11-25 08:49:44', '2026-11-25 08:49:44', 1, NULL);
 
 -- ----------------------------
 -- Table structure for pet
@@ -73,15 +74,15 @@ CREATE TABLE `pet`  (
 -- ----------------------------
 -- Records of pet
 -- ----------------------------
-INSERT INTO `pet` VALUES ('p1a1b1f65c92245', 'eee', 'cat', '???', 'hatched', 22, 49, 81, 1793987075218, 1793987082135, 0, 1795160875866);
-INSERT INTO `pet` VALUES ('p1a1c816e6c9dbe', 'admin', 'hamster', '11', 'hatched', 49, 74, 92, 1794358306505, 1794358379454, 1794799497289, 1796370611169);
-INSERT INTO `pet` VALUES ('p1a1e263078341e0', 'admin', 'rabbit', '垂耳兔', 'hatched', 22, 93, 84, 1794799503235, 1794799522278, 1795161676516, 1795161667540);
-INSERT INTO `pet` VALUES ('p1a1f7fa2764a0b8', 'admin', 'fish', '小金鱼', 'hatched', 15, 53, 85, 1795161728868, 1795161751638, 0, 1796370616297);
-INSERT INTO `pet` VALUES ('p1a1f7fb7ebc664a', 'rrr', 'bird', '玄凤鹦鹉', 'hatched', 6, 78, 78, 1795161816764, 1795161834183, 1795162053934, 0);
-INSERT INTO `pet` VALUES ('p1a1f7fc1311b630', 'rrr', 'dog', '小柯基', 'hatched', 5, 53, 75, 1795161854737, 1795161915836, 0, 1795162041861);
-INSERT INTO `pet` VALUES ('p1a2102c2dc4b25', 'admin', 'cat', '布偶猫', 'hatched', 14, 81, 85, 1795567660484, 1795567676906, 1795567689943, 1795567688671);
+INSERT INTO `pet` VALUES ('p1a1b1f65c92245', 'eee', 'cat', '???', 'hatched', 22, 48, 80, 1793987075218, 1793987082135, 0, 1795160875866);
+INSERT INTO `pet` VALUES ('p1a1c816e6c9dbe', 'admin', 'hamster', '11', 'hatched', 49, 73, 91, 1794358306505, 1794358379454, 1794799497289, 1796370611169);
+INSERT INTO `pet` VALUES ('p1a1e263078341e0', 'admin', 'rabbit', '垂耳兔', 'hatched', 22, 92, 83, 1794799503235, 1794799522278, 1795161676516, 1795161667540);
+INSERT INTO `pet` VALUES ('p1a1f7fa2764a0b8', 'admin', 'fish', '小金鱼', 'hatched', 15, 52, 84, 1795161728868, 1795161751638, 0, 1796370616297);
+INSERT INTO `pet` VALUES ('p1a1f7fb7ebc664a', 'rrr', 'bird', '玄凤鹦鹉', 'hatched', 6, 77, 77, 1795161816764, 1795161834183, 1795162053934, 0);
+INSERT INTO `pet` VALUES ('p1a1f7fc1311b630', 'rrr', 'dog', '小柯基', 'hatched', 5, 52, 74, 1795161854737, 1795161915836, 0, 1795162041861);
+INSERT INTO `pet` VALUES ('p1a2102c2dc4b25', 'admin', 'cat', '布偶猫', 'hatched', 27, 100, 99, 1795567660484, 1795567676906, 1796977234235, 1796978209618);
 INSERT INTO `pet` VALUES ('p1a2102cfab053fe', 'Jelee_178', 'cat', '布偶猫', 'egg', 0, 60, 80, 1795567712944, NULL, 0, 0);
-INSERT INTO `pet` VALUES ('p1a2102ea652dd05', 'Abc', 'cat', '布偶猫', 'hatched', 12, 57, 87, 1795567822418, 1795567867228, 0, 1795567871102);
+INSERT INTO `pet` VALUES ('p1a2102ea652dd05', 'Abc', 'cat', '布偶猫', 'hatched', 12, 56, 86, 1795567822418, 1795567867228, 0, 1795567871102);
 
 -- ----------------------------
 -- Table structure for pet_achievement_claim
@@ -301,7 +302,7 @@ CREATE TABLE `pet_interact_log`  (
   `interact_count` int NOT NULL DEFAULT 0 COMMENT '当日已摸次数',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_interact`(`user_key` ASC, `interact_date` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '每日互动次数' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '每日互动次数' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of pet_interact_log
@@ -315,6 +316,7 @@ INSERT INTO `pet_interact_log` VALUES (7, 'rrr', '2026-11-20', 1);
 INSERT INTO `pet_interact_log` VALUES (8, 'admin', '2026-11-25', 2);
 INSERT INTO `pet_interact_log` VALUES (9, 'Abc', '2026-11-25', 5);
 INSERT INTO `pet_interact_log` VALUES (10, 'admin', '2026-12-04', 4);
+INSERT INTO `pet_interact_log` VALUES (11, 'admin', '2026-12-11', 5);
 
 -- ----------------------------
 -- Table structure for pet_knowledge
@@ -657,7 +659,7 @@ CREATE TABLE `pet_user_resource`  (
 -- Records of pet_user_resource
 -- ----------------------------
 INSERT INTO `pet_user_resource` VALUES ('Abc', 7, 0, 1795567867224);
-INSERT INTO `pet_user_resource` VALUES ('admin', 18, 8, 1795568879850);
+INSERT INTO `pet_user_resource` VALUES ('admin', 18, 7, 1796977234228);
 INSERT INTO `pet_user_resource` VALUES ('eee', 23, 2, 1795160778472);
 INSERT INTO `pet_user_resource` VALUES ('Jelee_178', 16, 1, 1795567740172);
 INSERT INTO `pet_user_resource` VALUES ('rrr', 2, 1, 1795162053929);
