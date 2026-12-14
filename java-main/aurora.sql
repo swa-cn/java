@@ -11,7 +11,7 @@
  Target Server Version : 80039 (8.0.39)
  File Encoding         : 65001
 
- Date: 11/12/2026 16:39:14
+ Date: 14/12/2026 11:45:59
 */
 
 SET NAMES utf8mb4;
@@ -74,15 +74,18 @@ CREATE TABLE `pet`  (
 -- ----------------------------
 -- Records of pet
 -- ----------------------------
-INSERT INTO `pet` VALUES ('p1a1b1f65c92245', 'eee', 'cat', '???', 'hatched', 22, 48, 80, 1793987075218, 1793987082135, 0, 1795160875866);
-INSERT INTO `pet` VALUES ('p1a1c816e6c9dbe', 'admin', 'hamster', '11', 'hatched', 49, 73, 91, 1794358306505, 1794358379454, 1794799497289, 1796370611169);
-INSERT INTO `pet` VALUES ('p1a1e263078341e0', 'admin', 'rabbit', '垂耳兔', 'hatched', 22, 92, 83, 1794799503235, 1794799522278, 1795161676516, 1795161667540);
-INSERT INTO `pet` VALUES ('p1a1f7fa2764a0b8', 'admin', 'fish', '小金鱼', 'hatched', 15, 52, 84, 1795161728868, 1795161751638, 0, 1796370616297);
-INSERT INTO `pet` VALUES ('p1a1f7fb7ebc664a', 'rrr', 'bird', '玄凤鹦鹉', 'hatched', 6, 77, 77, 1795161816764, 1795161834183, 1795162053934, 0);
-INSERT INTO `pet` VALUES ('p1a1f7fc1311b630', 'rrr', 'dog', '小柯基', 'hatched', 5, 52, 74, 1795161854737, 1795161915836, 0, 1795162041861);
-INSERT INTO `pet` VALUES ('p1a2102c2dc4b25', 'admin', 'cat', '布偶猫', 'hatched', 27, 100, 99, 1795567660484, 1795567676906, 1796977234235, 1796978209618);
+INSERT INTO `pet` VALUES ('p1a1b1f65c92245', 'eee', 'cat', '???', 'hatched', 22, 46, 78, 1793987075218, 1793987082135, 0, 1795160875866);
+INSERT INTO `pet` VALUES ('p1a1c816e6c9dbe', 'admin', 'hamster', '11', 'hatched', 59, 99, 99, 1794358306505, 1794358379454, 1797217713196, 1796370611169);
+INSERT INTO `pet` VALUES ('p1a1e263078341e0', 'admin', 'rabbit', '垂耳兔', 'hatched', 22, 90, 81, 1794799503235, 1794799522278, 1795161676516, 1795161667540);
+INSERT INTO `pet` VALUES ('p1a1f7fa2764a0b8', 'admin', 'fish', '小金鱼', 'hatched', 19, 50, 84, 1795161728868, 1795161751638, 0, 1797219553040);
+INSERT INTO `pet` VALUES ('p1a1f7fb7ebc664a', 'rrr', 'bird', '玄凤鹦鹉', 'hatched', 6, 75, 75, 1795161816764, 1795161834183, 1795162053934, 0);
+INSERT INTO `pet` VALUES ('p1a1f7fc1311b630', 'rrr', 'dog', '小柯基', 'hatched', 5, 50, 72, 1795161854737, 1795161915836, 0, 1795162041861);
+INSERT INTO `pet` VALUES ('p1a2102c2dc4b25', 'admin', 'cat', '布偶猫', 'hatched', 27, 98, 97, 1795567660484, 1795567676906, 1796977234235, 1796978209618);
 INSERT INTO `pet` VALUES ('p1a2102cfab053fe', 'Jelee_178', 'cat', '布偶猫', 'egg', 0, 60, 80, 1795567712944, NULL, 0, 0);
-INSERT INTO `pet` VALUES ('p1a2102ea652dd05', 'Abc', 'cat', '布偶猫', 'hatched', 12, 56, 86, 1795567822418, 1795567867228, 0, 1795567871102);
+INSERT INTO `pet` VALUES ('p1a2102ea652dd05', 'Abc', 'cat', '布偶猫', 'hatched', 12, 54, 84, 1795567822418, 1795567867228, 0, 1795567871102);
+INSERT INTO `pet` VALUES ('p1a27275a1a0b482', 'admin', 'dog', '小柯基', 'hatched', 0, 60, 80, 1797216641440, 1797219262172, 0, 0);
+INSERT INTO `pet` VALUES ('p1a27275ac07e996', 'admin', 'bird', '玄凤鹦鹉', 'hatched', 8, 85, 85, 1797216644103, 1797219315895, 1797219316191, 0);
+INSERT INTO `pet` VALUES ('p1a2727fd248599d', 'admin', 'hamster', '三线仓鼠', 'hatched', 2, 60, 82, 1797217309256, 1797219317126, 0, 1797219724037);
 
 -- ----------------------------
 -- Table structure for pet_achievement_claim
@@ -302,7 +305,7 @@ CREATE TABLE `pet_interact_log`  (
   `interact_count` int NOT NULL DEFAULT 0 COMMENT '当日已摸次数',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_interact`(`user_key` ASC, `interact_date` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '每日互动次数' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 13 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '每日互动次数' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of pet_interact_log
@@ -317,6 +320,7 @@ INSERT INTO `pet_interact_log` VALUES (8, 'admin', '2026-11-25', 2);
 INSERT INTO `pet_interact_log` VALUES (9, 'Abc', '2026-11-25', 5);
 INSERT INTO `pet_interact_log` VALUES (10, 'admin', '2026-12-04', 4);
 INSERT INTO `pet_interact_log` VALUES (11, 'admin', '2026-12-11', 5);
+INSERT INTO `pet_interact_log` VALUES (12, 'admin', '2026-12-14', 2);
 
 -- ----------------------------
 -- Table structure for pet_knowledge
@@ -659,7 +663,7 @@ CREATE TABLE `pet_user_resource`  (
 -- Records of pet_user_resource
 -- ----------------------------
 INSERT INTO `pet_user_resource` VALUES ('Abc', 7, 0, 1795567867224);
-INSERT INTO `pet_user_resource` VALUES ('admin', 18, 7, 1796977234228);
+INSERT INTO `pet_user_resource` VALUES ('admin', 40, 4, 1797219317124);
 INSERT INTO `pet_user_resource` VALUES ('eee', 23, 2, 1795160778472);
 INSERT INTO `pet_user_resource` VALUES ('Jelee_178', 16, 1, 1795567740172);
 INSERT INTO `pet_user_resource` VALUES ('rrr', 2, 1, 1795162053929);

@@ -80,7 +80,8 @@
 
 <script setup>
 // =====================================================================
-// Pet3DPlayground —— 宠物 3D 互动弹窗（布偶猫 AI 手办版，就地替换原纯代码建模）
+// Pet3DPlayground —— 宠物 3D 互动弹窗（布偶猫 / 三线仓鼠 AI 手办版）
+// 模型按宠物类型选择：hamster → three-line-hamster.glb，其余 → ragdoll-cat.glb
 // 灯光：亮白通透（无环境贴图、无 Bloom），曝光 1.15
 // 动作：6 个基础动作 + 6 个撒娇动作 + 爱心粒子 + Web Audio 音效 + 鼠标跟随
 // 父组件接口保持不变：close / interact / feed
@@ -97,6 +98,20 @@ const props = defineProps({
   canFeed: { type: Boolean, default: false }
 })
 const emit = defineEmits(['close', 'interact', 'feed'])
+
+// 每种宠物加载各自的专属 3D 手办，未匹配时回退到布偶猫
+const PET_MODEL_FILES = {
+  cat: 'ragdoll-cat.glb',
+  dog: 'corgi.glb',
+  rabbit: 'rabbit.glb',
+  hamster: 'three-line-hamster.glb',
+  bird: 'bird.glb',
+  fish: 'fish.glb'
+}
+const modelUrl = computed(() => {
+  const file = PET_MODEL_FILES[props.pet?.typeId] || 'ragdoll-cat.glb'
+  return `${import.meta.env.BASE_URL}models/${file}`
+})
 
 const mountEl = ref(null)
 const loading = ref(true)
@@ -431,7 +446,7 @@ function initThree() {
   scene.add(ground)
 
   const loader = new GLTFLoader()
-  const url = `${import.meta.env.BASE_URL}models/ragdoll-cat.glb`
+  const url = modelUrl.value
   loader.load(
     url,
     (gltf) => {

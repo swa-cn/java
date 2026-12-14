@@ -50,7 +50,10 @@
           class="pet-card"
           :style="{ '--c': t.color }"
         >
-          <div class="pet-emoji">{{ t.emoji }}</div>
+          <div v-if="previewUrlOf(t.id)" class="pet-emoji pet-preview">
+            <img :src="previewUrlOf(t.id)" :alt="t.name + ' 3D 模型预览'" />
+          </div>
+          <div v-else class="pet-emoji">{{ t.emoji }}</div>
           <h3 class="pet-name">{{ t.name }}</h3>
           <p class="pet-desc">{{ t.desc }}</p>
           <p class="pet-cost">孵化需 🌱 {{ t.hatchCost }} 养分</p>
@@ -513,6 +516,16 @@ const props = defineProps({
 const emit = defineEmits(['go-compose', 'go-friends'])
 
 const tab = ref('adopt')
+// 宠物 3D 模型预览图（模板里不能直接用 import.meta.env）
+const PET_PREVIEWS = {
+  dog: 'corgi-preview.png',
+  rabbit: 'rabbit-preview.png',
+  hamster: 'three-line-hamster-preview.png',
+  bird: 'bird-preview.png',
+  fish: 'fish-preview.png'
+}
+const previewUrlOf = (id) =>
+  PET_PREVIEWS[id] ? `${import.meta.env.BASE_URL}models/${PET_PREVIEWS[id]}` : ''
 const toast = ref('')
 const popId = ref('')
 
@@ -1662,6 +1675,19 @@ async function onGift(giftId) {
   border-color: var(--c);
 }
 .pet-emoji { font-size: 46px; }
+.pet-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+}
+.pet-preview img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
 .pet-name { font-size: 16px; margin: 8px 0 4px; color: #334; }
 .pet-desc { font-size: 12px; color: #99a; min-height: 32px; margin: 0 0 8px; }
 .pet-cost { font-size: 12px; color: #ff7aa8; margin: 0 0 10px; font-weight: 700; }
