@@ -112,6 +112,8 @@ const modelUrl = computed(() => {
   const file = PET_MODEL_FILES[props.pet?.typeId] || 'ragdoll-cat.glb'
   return `${import.meta.env.BASE_URL}models/${file}`
 })
+// 金鱼是水里游的，不该站在地面上：悬浮 + 摆尾式轻微摇晃
+const isFish = computed(() => props.pet?.typeId === 'fish')
 
 const mountEl = ref(null)
 const loading = ref(true)
@@ -422,7 +424,13 @@ function initThree() {
   controls.minDistance = 2.5
   controls.maxDistance = 10
   controls.maxPolarAngle = Math.PI * 0.52
-  controls.autoRotate = true
+  // 金鱼转到正头/正尾方向就只剩一张脸或一团尾鳍，看不出鱼形；
+  // 因此只在能同时看清「头 + 身体 + 尾鳍」的小角度范围内展示
+  if (isFish.value) {
+    controls.minAzimuthAngle = -Math.PI / 7
+    controls.maxAzimuthAngle = Math.PI / 7
+  }
+  controls.autoRotate = !isFish.value
   controls.autoRotateSpeed = 0.55
   controls.addEventListener('start', () => { controls.autoRotate = false })
 
@@ -439,7 +447,7 @@ function initThree() {
 
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(2.4, 64),
-    new THREE.ShadowMaterial({ opacity: 0.12 })
+    new THREE.ShadowMaterial({ opacity: isFish.value ? 0.06 : 0.12 })
   )
   ground.rotation.x = -Math.PI / 2
   ground.receiveShadow = true
@@ -460,9 +468,15 @@ function initThree() {
       const box = new THREE.Box3().setFromObject(model)
       const center = box.getCenter(new THREE.Vector3())
       const size = box.getSize(new THREE.Vector3())
-      baseScale = 2.05 / Math.max(size.x, size.y, size.z)
+      const longest = Math.max(size.x, size.y, size.z)
+      const fitScale = 2.05 / longest
+      // 只有「最长轴是前后深度」的鱼正面看才会显小，此时放大一点补齐构图；
+      // 当前模型最长轴就是鱼身长度，按原比例即可
+      baseScale = fitScale * (isFish.value && longest === size.z ? 1.4 : 1)
       model.scale.setScalar(baseScale)
       model.position.set(-center.x * baseScale, -box.min.y * baseScale, -center.z * baseScale)
+      // 鱼不落地：整体抬离地面，留出悬浮空间，地面只留一层很淡的影子
+      if (isFish.value) model.position.y += fitScale * 0.1
       basePos = model.position.clone()
       baseRot = model.rotation.clone()
       scene.add(model)
@@ -539,11 +553,13 @@ function animate() {
         current.f(p)
       }
     } else {
-      const breath = petMode.value ? 0.05 : 0.026
-      model.position.y = basePos.y + Math.sin(t * (petMode.value ? 2.2 : 1.5)) * breath
-      model.rotation.z = Math.sin(t * 0.8) * (petMode.value ? 0.02 : 0.01)
+      const breath = isFish.value ? 0.055 : (petMode.value ? 0.05 : 0.026)
+      const swim = isFish.value ? 2.0 : 1.5
+      model.position.y = basePos.y + Math.sin(t * (petMode.value ? 2.2 : swim)) * breath
+      // 金鱼用摆尾式的左右摇摆 + 轻微侧倾，替代站姿的呼吸晃动
+      model.rotation.z = Math.sin(t * (isFish.value ? 1.6 : 0.8)) * (isFish.value ? 0.035 : (petMode.value ? 0.02 : 0.01))
       lookY += (mouseNX * 0.4 - lookY) * Math.min(1, dt * 3)
-      model.rotation.y = baseRot.y + lookY + Math.sin(t * 0.6) * 0.03
+      model.rotation.y = baseRot.y + lookY + Math.sin(t * (isFish.value ? 1.6 : 0.6)) * (isFish.value ? 0.06 : 0.03)
     }
   }
   controls && controls.update()
@@ -554,7 +570,7 @@ function resetView() {
   if (!camera || !controls) return
   camera.position.set(0, 1.2, 5.2)
   controls.target.set(0, 0.9, 0)
-  controls.autoRotate = true
+  controls.autoRotate = !isFish.value
   controls.update()
 }
 

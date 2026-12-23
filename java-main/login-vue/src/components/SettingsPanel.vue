@@ -279,10 +279,11 @@ watch(
 }
 .sp-close:hover { background: var(--soft); color: var(--bad); }
 
-/* 内容区可滚动，表单变长也不溢出 */
+/* 内容区只保留纵向滚动：横向溢出交给头像选择器自己消化，面板底部不再出现横向滚动条 */
 .sp-body {
   padding: 14px 16px 16px;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .sp-sec { margin-bottom: 18px; }

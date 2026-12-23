@@ -50,10 +50,8 @@
           class="pet-card"
           :style="{ '--c': t.color }"
         >
-          <div v-if="previewUrlOf(t.id)" class="pet-emoji pet-preview">
-            <img :src="previewUrlOf(t.id)" :alt="t.name + ' 3D 模型预览'" />
-          </div>
-          <div v-else class="pet-emoji">{{ t.emoji }}</div>
+          <!-- 领养得到的是一枚蛋：所有物种统一展示同一个蛋，与「我的宠物」里待孵化的蛋一致 -->
+          <div class="pet-egg" :aria-label="t.name + ' 的蛋'">🥚</div>
           <h3 class="pet-name">{{ t.name }}</h3>
           <p class="pet-desc">{{ t.desc }}</p>
           <p class="pet-cost">孵化需 🌱 {{ t.hatchCost }} 养分</p>
@@ -516,16 +514,8 @@ const props = defineProps({
 const emit = defineEmits(['go-compose', 'go-friends'])
 
 const tab = ref('adopt')
-// 宠物 3D 模型预览图（模板里不能直接用 import.meta.env）
-const PET_PREVIEWS = {
-  dog: 'corgi-preview.png',
-  rabbit: 'rabbit-preview.png',
-  hamster: 'three-line-hamster-preview.png',
-  bird: 'bird-preview.png',
-  fish: 'fish-preview.png'
-}
-const previewUrlOf = (id) =>
-  PET_PREVIEWS[id] ? `${import.meta.env.BASE_URL}models/${PET_PREVIEWS[id]}` : ''
+// 领养卡片统一展示蛋（🥚），不再按物种加载 3D 模型预览图；
+// 3D 模型本身仍在「我的宠物 → 🧊 3D」里使用，资源文件保留。
 const toast = ref('')
 const popId = ref('')
 
@@ -1674,19 +1664,15 @@ async function onGift(giftId) {
   transform: translateY(-4px);
   border-color: var(--c);
 }
-.pet-emoji { font-size: 46px; }
-.pet-preview {
+/* 统一的蛋：尺寸与原来的 3D 预览位相当，复用待孵蛋的轻微浮动动画 */
+.pet-egg {
+  height: 60px;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 56px;
-}
-.pet-preview img {
-  width: 56px;
-  height: 56px;
-  object-fit: cover;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  font-size: 56px;
+  line-height: 1;
+  animation: eggFloat 2.4s ease-in-out infinite;
 }
 .pet-name { font-size: 16px; margin: 8px 0 4px; color: #334; }
 .pet-desc { font-size: 12px; color: #99a; min-height: 32px; margin: 0 0 8px; }

@@ -168,14 +168,33 @@ async function onPickFile(e) {
 }
 .ap-clear:hover { color: var(--bad); }
 
+/* 预设头像单行横向滚动：滚动条只留在这一行下方，不再撑出整个设置面板的底部滚动条 */
 .ap-presets {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  display: flex;
   gap: 7px;
-  margin-top: 14px;
+  margin-top: 12px;
+  padding: 6px 2px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pink) var(--soft-2);
+  -webkit-overflow-scrolling: touch;
 }
+/* 细粉色滚动条，紧贴头像行下方 */
+.ap-presets::-webkit-scrollbar { height: 8px; }
+.ap-presets::-webkit-scrollbar-track {
+  background: var(--soft-2);
+  border-radius: 999px;
+}
+.ap-presets::-webkit-scrollbar-thumb {
+  background: var(--pink);
+  border-radius: 999px;
+}
+.ap-presets::-webkit-scrollbar-thumb:hover { background: var(--pink-deep); }
 .ap-preset {
-  aspect-ratio: 1;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: 2px solid transparent;
@@ -201,7 +220,8 @@ async function onPickFile(e) {
   font-weight: 700;
 }
 
+/* 窄屏同样保持单行横向滚动，不再折成两行 */
 @media (max-width: 420px) {
-  .ap-presets { grid-template-columns: repeat(4, 1fr); }
+  .ap-preset { flex-basis: 40px; width: 40px; height: 40px; font-size: 18px; }
 }
 </style>
