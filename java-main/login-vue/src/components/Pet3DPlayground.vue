@@ -424,12 +424,7 @@ function initThree() {
   controls.minDistance = 2.5
   controls.maxDistance = 10
   controls.maxPolarAngle = Math.PI * 0.52
-  // 金鱼转到正头/正尾方向就只剩一张脸或一团尾鳍，看不出鱼形；
-  // 因此只在能同时看清「头 + 身体 + 尾鳍」的小角度范围内展示
-  if (isFish.value) {
-    controls.minAzimuthAngle = -Math.PI / 7
-    controls.maxAzimuthAngle = Math.PI / 7
-  }
+  // 金鱼同样允许 360° 自由水平旋转，可查看正脸、尾部与背面
   controls.autoRotate = !isFish.value
   controls.autoRotateSpeed = 0.55
   controls.addEventListener('start', () => { controls.autoRotate = false })
