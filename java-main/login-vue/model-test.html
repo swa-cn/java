@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+body{margin:0;background:#f6eefc}
+.box{position:relative;width:640px;height:640px;background:linear-gradient(160deg,#fff5fa,#f3e8ff);border:2px solid #f4dbe8;border-radius:14px}
+h3{position:absolute;z-index:3;margin:8px;color:#7b536d;font-size:14px}
+</style></head><body>
+<div class="box"><h3 id="lab">loading</h3><div id="mount"></div></div>
+<script type="module">
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+const q = new URLSearchParams(location.search)
+const model = q.get('model') || 'rabbit.glb'
+const rot = (parseFloat(q.get('rot') || '0')) * Math.PI/180
+document.getElementById('lab').textContent = model + '  rotY=' + q.get('rot') + 'deg'
+const el = document.getElementById('mount')
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true})
+renderer.setPixelRatio(1); renderer.setSize(620,620)
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15
+el.appendChild(renderer.domElement)
+const scene=new THREE.Scene()
+const camera=new THREE.PerspectiveCamera(35,1,0.1,100); camera.position.set(0,1.2,5.2)
+scene.add(new THREE.AmbientLight(0xffffff,1.6))
+const key=new THREE.DirectionalLight(0xffffff,2.2); key.position.set(3,6,4); key.castShadow=true; scene.add(key)
+const fill=new THREE.DirectionalLight(0xffd6e8,0.9); fill.position.set(-4,2,-3); scene.add(fill)
+const ground=new THREE.Mesh(new THREE.CircleGeometry(2.4,64),new THREE.ShadowMaterial({opacity:0.12}))
+ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground)
+new GLTFLoader().load('/models/'+model,(gltf)=>{
+  const m=gltf.scene
+  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})
+  const box=new THREE.Box3().setFromObject(m), c=box.getCenter(new THREE.Vector3()), s=box.getSize(new THREE.Vector3())
+  const sc=2.05/Math.max(s.x,s.y,s.z)
+  m.scale.setScalar(sc); m.position.set(-c.x*sc,-box.min.y*sc,-c.z*sc); m.rotation.y=rot
+  scene.add(m); renderer.render(scene,camera); document.title='READY'
+},undefined,(e)=>{document.getElementById('lab').textContent+=' ERR '+e.message})
+</script></body></html>

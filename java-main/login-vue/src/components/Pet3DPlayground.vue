@@ -424,8 +424,9 @@ function initThree() {
   controls.minDistance = 2.5
   controls.maxDistance = 10
   controls.maxPolarAngle = Math.PI * 0.52
-  // 金鱼同样允许 360° 自由水平旋转，可查看正脸、尾部与背面
-  controls.autoRotate = !isFish.value
+  // 默认正脸朝前，不自动旋转：垂耳兔等宠物转到背面会露出大圆顶盖 + 黑影，观感很差
+  // 用户仍可手动拖拽 360° 查看，并点「复位视角」回到正脸
+  controls.autoRotate = false
   controls.autoRotateSpeed = 0.55
   controls.addEventListener('start', () => { controls.autoRotate = false })
 
@@ -565,7 +566,7 @@ function resetView() {
   if (!camera || !controls) return
   camera.position.set(0, 1.2, 5.2)
   controls.target.set(0, 0.9, 0)
-  controls.autoRotate = !isFish.value
+  controls.autoRotate = false
   controls.update()
 }
 
